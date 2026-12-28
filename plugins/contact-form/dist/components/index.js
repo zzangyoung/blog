@@ -7,7 +7,7 @@ function ContactFormComponent(_props) {
   return h(
     "div",
     { class: "contact-form" },
-    h("h3", { class: "cf-title" }, "문의하기"),
+    h("h3", { class: "cf-title" }, "질문하기"),
     h(
       "form",
       { class: "cf-form", novalidate: true, "data-to": TO_EMAIL },
