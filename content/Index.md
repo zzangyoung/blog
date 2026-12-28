@@ -6,7 +6,7 @@ IG : [c.p.boil](https://www.instagram.com/c.p.boil/)
 <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fblog.zzangyoung.workers.dev&label=%EB%B0%A9%EB%AC%B8%EC%9E%90&icon=eye&color=%23198754" alt="방문자">
 
 ## 최근 글 
-- [[작품연구 교수법(1학년)_ver.1]]]
+- [[작품연구 교수법(1학년)_ver.1]]
 - [[2026 아르스일렉트로니카(Ars electronica)]]
 - [['AI-예술활동']]
 - [[2026.Aug.8]]
