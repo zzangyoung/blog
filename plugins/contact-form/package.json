@@ -1,0 +1,49 @@
+{
+  "name": "contact-form",
+  "version": "0.1.0",
+  "description": "Sidebar contact form (email + message) delivered via FormSubmit",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@quartz-community/types": "^0.3.0",
+    "preact": "^10.24.3"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  },
+  "quartz": {
+    "name": "contact-form",
+    "displayName": "Contact Form",
+    "category": "component",
+    "version": "0.1.0",
+    "quartzVersion": ">=5.0.0",
+    "defaultOrder": 60,
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "ContactForm": {
+        "displayName": "Contact Form",
+        "defaultPosition": "left",
+        "defaultPriority": 60
+      }
+    }
+  }
+}
