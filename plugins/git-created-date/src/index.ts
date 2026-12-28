@@ -3,38 +3,59 @@ import { execFileSync } from "child_process"
 import path from "path"
 
 /**
- * The built-in created-modified-date plugin only derives "modified" from git
- * (the latest commit touching a file). Its "created" date falls back to the
- * filesystem birth time when frontmatter doesn't specify one -- and on every
- * CI build the repo is freshly checked out, so that birth time is always
- * "now", making the displayed created date drift to the build date instead
- * of reflecting when the note was actually first written.
+ * Sets data.dates.created / data.dates.modified from git history.
  *
- * This plugin runs after created-modified-date (order 10) and, for any file
- * that doesn't have an explicit frontmatter "created" value, overwrites
- * data.dates.created with the timestamp of the earliest git commit that
- * touched the file. This requires the git checkout to have enough history
- * to see that commit (a fully shallow depth-1 clone will only see "now").
+ * On CI the repo is freshly checked out, so filesystem timestamps are always
+ * "now". This plugin runs after created-modified-date (order 10) and uses:
+ *  - created: the date of the earliest commit in which the file was NOT empty
+ *    (Obsidian often commits an empty new note first; that empty commit must
+ *    not count as the creation date).
+ *  - modified: the date of the latest commit touching the file.
+ *
+ * Deliberately NOT using `git log --follow`: rename detection matches empty
+ * files to other empty files (e.g. the repo's .gitkeep), which made new notes
+ * inherit the repository's first-commit date.
+ *
+ * Explicit frontmatter values always win. Needs enough git history in the
+ * checkout (a depth-1 shallow clone only sees "now").
  */
-function getEarliestCommitDate(absoluteFilePath: string): Date | undefined {
+function git(cwd: string, args: string[]): string {
+  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+}
+
+function getGitDates(absoluteFilePath: string): { created: Date; modified: Date } | undefined {
   try {
-    const output = execFileSync(
-      "git",
-      ["log", "--format=%ct", "--follow", "--", absoluteFilePath],
-      { cwd: path.dirname(absoluteFilePath), encoding: "utf8" },
-    )
-    const timestamps = output
+    const dir = path.dirname(absoluteFilePath)
+    const name = path.basename(absoluteFilePath)
+    const commits = git(dir, ["log", "--format=%H %ct", "--", name])
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line.length > 0)
-    if (timestamps.length === 0) return undefined
+      .map((line) => {
+        const [hash, ts] = line.split(" ")
+        return { hash, seconds: parseInt(ts, 10) }
+      })
+      .filter((c) => !Number.isNaN(c.seconds))
+    if (commits.length === 0) return undefined
 
-    // git log lists newest-first; the last entry is the oldest commit.
-    // (Deliberately not using --reverse here: combined with --follow it
-    // has known unreliable behavior in some git versions.)
-    const oldestSeconds = parseInt(timestamps[timestamps.length - 1], 10)
-    if (Number.isNaN(oldestSeconds)) return undefined
-    return new Date(oldestSeconds * 1000)
+    // git log lists newest-first.
+    const newest = commits[0]
+    let created = commits[commits.length - 1]
+    for (let i = commits.length - 1; i >= 0; i--) {
+      try {
+        const size = parseInt(git(dir, ["cat-file", "-s", `${commits[i].hash}:./${name}`]).trim(), 10)
+        if (size > 0) {
+          created = commits[i]
+          break
+        }
+      } catch {
+        // file absent in that commit (e.g. deleted); keep looking
+      }
+    }
+    return {
+      created: new Date(created.seconds * 1000),
+      modified: new Date(newest.seconds * 1000),
+    }
   } catch {
     return undefined
   }
@@ -49,20 +70,16 @@ export const GitCreatedDate: QuartzTransformerPlugin = () => {
           return async (_tree: unknown, file: { data: Record<string, any> }) => {
             const data = file.data
             if (!data || !data.dates) return
-            if (data.frontmatter && data.frontmatter.created) return
-
             const fp: string | undefined = data.filePath
             if (!fp) return
 
-            // data.filePath is relative to the directory quartz build was
-            // invoked from (typically the repo root); resolve to an
-            // absolute path so git can be run reliably from any cwd.
             const absoluteFilePath = path.resolve(process.cwd(), fp)
+            const dates = getGitDates(absoluteFilePath)
+            if (!dates) return
 
-            const earliest = getEarliestCommitDate(absoluteFilePath)
-            if (earliest) {
-              data.dates.created = earliest
-            }
+            const fm = data.frontmatter || {}
+            if (!fm.created) data.dates.created = dates.created
+            if (!fm.modified && !fm.updated && !fm["last-modified"]) data.dates.modified = dates.modified
           }
         },
       ]
