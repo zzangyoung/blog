@@ -207,6 +207,11 @@ plugins:
     layout:
       position: afterBody
       priority: 5
+  - source: "./plugins/contact-form"
+    enabled: true
+    layout:
+      position: right
+      priority: 60
   - source: "@quartz-community/comments"
     enabled: false
     options:
