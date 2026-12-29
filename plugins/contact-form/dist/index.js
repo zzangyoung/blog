@@ -92,6 +92,16 @@ var CSS_TEXT = [
   ".contact-form .cf-status.cf-ok {",
   "  color: var(--tertiary);",
   "}",
+  "@media (max-width: 1199px) {",
+  "  .sidebar.right {",
+  "    flex-wrap: wrap;",
+  "  }",
+  "  .sidebar.right > .contact-form {",
+  "    flex: 1 1 100%;",
+  "    order: -1;",
+  "    max-height: none;",
+  "  }",
+  "}",
 ].join("\n")
 
 var SCRIPT_LINES = [

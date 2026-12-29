@@ -1,6 +1,6 @@
 {
   "name": "contact-form",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Sidebar contact form (email + message) delivered via FormSubmit",
   "type": "module",
   "license": "MIT",
