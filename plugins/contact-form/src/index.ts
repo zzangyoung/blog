@@ -108,9 +108,9 @@ const CSS_TEXT = [
   "    flex-wrap: wrap;",
   "  }",
   "  .sidebar.right > .contact-form {",
-  "    flex: 1 1 100%;",
+  "    flex: 1 1 100% !important;",
   "    order: -1;",
-  "    max-height: none;",
+  "    max-height: none !important;",
   "  }",
   "}",
 ].join("\n")
