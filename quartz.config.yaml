@@ -138,6 +138,11 @@ plugins:
     enabled: true
   - source: "@quartz-community/explorer"
     enabled: true
+    options:
+      sort:
+        - folder
+        - { by: date, direction: desc }
+        - title
     layout:
       position: left
       priority: 50
